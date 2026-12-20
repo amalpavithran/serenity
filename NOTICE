@@ -1,0 +1,8 @@
+Serenity
+Derived from Spartan Launcher, by sifytul and contributors.
+Source: https://github.com/sifytul/spartan-launcher
+Upstream revision: 5ed81a741ef291f646b2d612471d464046e42af6 (v1.8.3).
+Licensed under the Apache License, Version 2.0.
+
+Serenity has modified the upstream source for package and branding, preview
+settings migration, grayscale defaults, favorites, and restriction enforcement.

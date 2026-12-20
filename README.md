@@ -1,24 +1,24 @@
 # Serenity
 
-A native Android launcher designed for a quieter, grayscale home screen.
+A grayscale Android launcher for intentional phone use. Based on [Spartan Launcher](https://github.com/sifytul/spartan-launcher) v1.8.3 (commit `5ed81a7`), licensed under Apache 2.0. The upstream license is included in [LICENSE](LICENSE); Serenity modifies the application name, package, branding, defaults and integration.
 
-- Text-only home screen with a clock, date and up to eight favorites.
-- Searchable app drawer, favorite management and ordering.
-- Individual app blocks, including recurring weekday schedules with overnight windows.
-- Optional Android accessibility service to enforce restrictions when opening an app outside the launcher.
+## Features
 
-## Installation
+- Text-only home screen with clock, date, favorite apps and searchable app drawer.
+- App blocking, recurring schedules, daily time limits and focus sessions.
+- Screen time reports, notification muting, hidden apps and custom app labels.
+- Grayscale dark theme by default. Settings and app usage remain on the device.
 
-Download the signed APK from [Releases](https://github.com/amalpavithran/serenity/releases). Requires Android 11 or later. Open Serenity, then choose **Settings → Set as default launcher**. Tap **Add favorite** to populate the home screen. Long-press an app to configure it, or use **Settings → Manage restrictions**.
+Download the signed [APK release](https://github.com/amalpavithran/serenity/releases). Set Serenity as the default home app in Settings. Long-press an app in the drawer to add it to favorites. Configure app restrictions in Settings. Enable Android Accessibility for enforcement outside the launcher and grant display-over-apps permission for the full block screen. Usage access powers screen-time history; notification access is optional for muting notifications.
 
-For enforcement from notifications, links and recent apps, enable Serenity under Android Accessibility settings. On some Android devices, sideloaded apps require allowing restricted settings from the system app-info menu first. The service uses foreground package events only and does not retrieve screen contents. All settings are stored locally. Settings and Serenity itself remain accessible so restrictions can always be changed. This is a personal focus tool and can be disabled by the device owner.
+The optional word-of-the-day feature is disabled by default. Enabling it may request dictionary definitions from dictionaryapi.dev.
 
-## Build
+## Development
 
-Use JDK 17, Android SDK 36 and the included Gradle wrapper.
+Use JDK 17 and Android SDK 36. Run:
 
 ```sh
-./gradlew :app:assembleRelease :app:lintRelease
+./gradlew :app:assembleRelease :app:testReleaseUnitTest :app:lintRelease
 ```
 
-The release build is unsigned until signed with a locally retained release key. No signing credentials are included.
+Sign release APKs with Serenity's retained release key. Signing material is not committed. The original 0.1.0 preview's favorites and app restrictions are migrated automatically on first launch.

@@ -1,0 +1,10 @@
+<resources>
+    <style name="Theme.SerenityLauncher" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#141414</item>
+        <item name="android:statusBarColor">#141414</item>
+        <item name="android:navigationBarColor">#141414</item>
+    </style>
+    <style name="Theme.SerenityLauncher.BlockOverlay" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
+</resources>
