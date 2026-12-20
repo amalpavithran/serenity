@@ -35,6 +35,9 @@ public class MainActivity extends Activity {
     @Override public void onCreate(Bundle saved) {
         super.onCreate(saved);
         rules = new Rules(this);
+        if (Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::goBack);
+        }
         getWindow().setStatusBarColor(BG);
         getWindow().setNavigationBarColor(BG);
         home();
@@ -49,7 +52,9 @@ public class MainActivity extends Activity {
     }
     @Override protected void onPause() { super.onPause(); handler.removeCallbacks(updateClock); }
     @Override protected void onNewIntent(Intent intent) { super.onNewIntent(intent); home(); }
-    @Override public void onBackPressed() { if (!screen.equals("home")) home(); }
+    private void goBack() { if (!screen.equals("home")) home(); }
+    @android.annotation.SuppressLint("GestureBackNavigation")
+    @Override public void onBackPressed() { goBack(); }
     private int dp(float n) { return (int)(n * getResources().getDisplayMetrics().density + .5f); }
     private void loadApps() {
         List<ResolveInfo> found = getPackageManager().queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0);
@@ -116,7 +121,7 @@ public class MainActivity extends Activity {
         top.addView(action("Settings",this::settings));
         root.addView(top);
         spacer(root,28);
-        clock = text("",68,FG); clock.setTypeface(android.graphics.Typeface.create("sans-serif-light",0));
+        clock = text("",68,FG); clock.setTypeface(android.graphics.Typeface.create("sans-serif-light",android.graphics.Typeface.NORMAL));
         date = text("",16,MUTED);
         root.addView(clock); root.addView(date);
         LocalDateTime now = LocalDateTime.now();
@@ -259,11 +264,13 @@ public class MainActivity extends Activity {
         list.addView(text("Restriction",15,MUTED));
         RadioGroup modes = new RadioGroup(this);
         String[] names = {"Unrestricted","Always blocked","Scheduled block"};
+        int[] modeIds = new int[names.length];
         for (int i=0;i<names.length;i++) {
-            RadioButton button = new RadioButton(this); button.setId(100+i); button.setText(names[i]); button.setTextSize(17);
+            modeIds[i] = View.generateViewId();
+            RadioButton button = new RadioButton(this); button.setId(modeIds[i]); button.setText(names[i]); button.setTextSize(17);
             modes.addView(button); button.setMinHeight(dp(48));
         }
-        modes.check(100+previous.mode()); list.addView(modes);
+        modes.check(modeIds[previous.mode()]); list.addView(modes);
         LinearLayout schedule = new LinearLayout(this); schedule.setOrientation(LinearLayout.VERTICAL); list.addView(schedule);
         spacer(schedule,16);
         schedule.addView(text("BLOCK ON",13,MUTED));
@@ -284,12 +291,13 @@ public class MainActivity extends Activity {
         }
         schedule.addView(text("An end time before the start continues into the next day. Equal times block the entire selected day.",14,MUTED));
         schedule.setVisibility(previous.mode()==2 ? View.VISIBLE : View.GONE);
-        modes.setOnCheckedChangeListener((group,id)->schedule.setVisibility(id==102?View.VISIBLE:View.GONE));
+        modes.setOnCheckedChangeListener((group,id)->schedule.setVisibility(id==modeIds[2]?View.VISIBLE:View.GONE));
         line(root);
         root.addView(action("Save restriction",()->{
             int mask=0;
             for (int i=0;i<7;i++) if(days[i].isChecked()) mask|=1<<i;
-            int mode=modes.getCheckedRadioButtonId()-100;
+            int mode=0;
+            for (int i=0;i<modeIds.length;i++) if (modes.getCheckedRadioButtonId()==modeIds[i]) mode=i;
             if (mode==2 && mask==0) { Toast.makeText(this,"Select at least one day",Toast.LENGTH_SHORT).show(); return; }
             rules.set(pkg,new Rules.Rule(mode,mask,times[0],times[1]));
             restrictions();
